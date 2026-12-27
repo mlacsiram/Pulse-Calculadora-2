@@ -49,15 +49,35 @@
             -webkit-user-select: none;
             -webkit-touch-callout: none;
             -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
         }
 
-        body {
+        html, body {
             background-color: #000000;
             color: #e3e2e6;
             font-family: 'Roboto', sans-serif;
             overflow: hidden;
-            height: 100vh;
-            width: 100vw;
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-shell {
+            background-color: #131314;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 28rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @media (min-width: 640px) {
+            .app-shell {
+                min-height: 820px;
+                height: 840px;
+            }
         }
 
         .android-btn {
@@ -84,3 +104,535 @@
         .display-text {
             transition: font-size 0.1s ease;
             white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-neutral-950 p-0 sm:p-4">
+
+    <!-- APP WRAPPER (Android Device Shell) -->
+    <div class="app-shell relative sm:rounded-[36px] shadow-2xl overflow-hidden p-4 border border-neutral-800">
+
+        <!-- TOP BAR / HIDDEN TRIGGER AREA -->
+        <div id="topSecretArea" class="w-full pt-2 px-3 flex justify-between items-center z-20 h-12 flex-shrink-0">
+            <div id="secretRevealZone" class="min-w-20 h-10 flex items-center justify-start text-[11px] font-mono text-neutral-600 cursor-pointer tracking-tight">
+                <i id="secretStatusIcon" class="fa-solid fa-ghost opacity-0 transition-opacity"></i>
+            </div>
+
+            <button id="settingsGearBtn" class="text-neutral-400 hover:text-white transition p-2 opacity-40 hover:opacity-100">
+                <i class="fa-solid fa-gear text-lg"></i>
+            </button>
+        </div>
+
+        <!-- CALCULATOR DISPLAY -->
+        <div class="flex-1 min-h-0 flex flex-col justify-end px-4 pb-6 text-right overflow-hidden relative">
+            <div id="historyDisplay" class="text-neutral-400 text-xl font-normal h-8 mb-1 overflow-hidden tracking-wide transition-opacity duration-200"></div>
+            
+            <div class="w-full overflow-x-auto overflow-y-hidden text-right">
+                <span id="mainDisplay" class="display-text text-white font-normal text-7xl tracking-tight inline-block">0</span>
+            </div>
+        </div>
+
+        <!-- CALCULATOR KEYPAD -->
+        <div class="grid grid-cols-4 gap-3 pb-3 px-1 flex-shrink-0">
+            <!-- Row 1 -->
+            <button id="btnAC" data-action="clear" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyFunc text-android-keyFuncText text-2xl font-medium flex items-center justify-center">AC</button>
+            <button data-action="toggle-sign" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyFunc text-android-keyFuncText text-2xl font-medium flex items-center justify-center">±</button>
+            <button data-action="percent" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyFunc text-android-keyFuncText text-2xl font-medium flex items-center justify-center">%</button>
+            <button data-action="op" data-op="/" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyOp text-android-keyOpText text-3xl font-medium flex items-center justify-center pb-1">÷</button>
+
+            <!-- Row 2 -->
+            <button data-action="num" data-val="7" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">7</button>
+            <button data-action="num" data-val="8" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">8</button>
+            <button data-action="num" data-val="9" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">9</button>
+            <button data-action="op" data-op="*" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyOp text-android-keyOpText text-3xl font-medium flex items-center justify-center pb-1">×</button>
+
+            <!-- Row 3 -->
+            <button data-action="num" data-val="4" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">4</button>
+            <button data-action="num" data-val="5" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">5</button>
+            <button data-action="num" data-val="6" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">6</button>
+            <button data-action="op" data-op="-" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyOp text-android-keyOpText text-3xl font-medium flex items-center justify-center pb-1">−</button>
+
+            <!-- Row 4 -->
+            <button data-action="num" data-val="1" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">1</button>
+            <button data-action="num" data-val="2" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">2</button>
+            <button data-action="num" data-val="3" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">3</button>
+            <button data-action="op" data-op="+" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyOp text-android-keyOpText text-3xl font-medium flex items-center justify-center pb-1">+</button>
+
+            <!-- Row 5 -->
+            <button data-action="num" data-val="0" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center">0</button>
+            <button data-action="decimal" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-3xl font-normal flex items-center justify-center pb-2">,</button>
+            <button data-action="backspace" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyNum text-android-keyNumText text-2xl font-normal flex items-center justify-center">
+                <i class="fa-solid fa-delete-left"></i>
+            </button>
+            <button data-action="equals" class="android-btn h-16 sm:h-20 rounded-full bg-android-keyEquals text-android-keyEqualsText text-3xl font-medium flex items-center justify-center pb-1">=</button>
+        </div>
+
+        <!-- ANDROID BOTTOM NAVIGATION BAR INDICATOR -->
+        <div class="w-28 h-1 bg-neutral-600 rounded-full mx-auto my-1 flex-shrink-0"></div>
+
+        <!-- SECRET SETTINGS MODAL -->
+        <div id="settingsModal" class="hidden absolute inset-0 bg-neutral-900/95 backdrop-blur-md z-50 flex flex-col p-6 text-neutral-100 overflow-y-auto custom-scrollbar">
+            <div class="flex justify-between items-center pb-4 border-b border-neutral-800">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-brands fa-android text-sky-400 text-2xl"></i>
+                    <h2 class="text-xl font-medium tracking-wide">Panel Secreto (Magic Settings)</h2>
+                </div>
+                <button id="closeSettingsBtn" class="text-neutral-400 hover:text-white p-2 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-6 my-4 flex-1">
+                <div class="bg-neutral-800/80 p-4 rounded-2xl border border-neutral-700/60">
+                    <label class="block text-xs uppercase tracking-wider text-sky-400 font-semibold mb-2">Número a Forzar (Target Number)</label>
+                    <div class="flex space-x-2">
+                        <input type="text" id="targetInput" value="123456" placeholder="Ej: 654321, 18121944" class="w-full bg-neutral-900 text-white px-4 py-3 rounded-xl border border-neutral-700 focus:outline-none focus:border-sky-400 font-mono text-xl tracking-wider">
+                        <button id="btnSetCurrentDate" title="Insertar fecha y hora actual (DDMMHHMM)" class="bg-neutral-700 hover:bg-neutral-600 px-3 rounded-xl border border-neutral-600 text-sky-300 text-xs font-medium flex items-center whitespace-nowrap">
+                            <i class="fa-solid fa-clock mr-1.5"></i> Ahora
+                        </button>
+                    </div>
+                    <p class="text-xs text-neutral-400 mt-2">Número que se revelará mágicamente en la pantalla (en modo Fecha/Hora se actualiza en tiempo real).</p>
+                </div>
+
+                <div class="bg-neutral-800/80 p-4 rounded-2xl border border-neutral-700/60 space-y-3">
+                    <label class="block text-xs uppercase tracking-wider text-sky-400 font-semibold mb-1">Modo de Forzaje</label>
+
+                    <label class="flex items-start space-x-3 cursor-pointer p-2.5 rounded-xl hover:bg-neutral-700/50 transition">
+                        <input type="radio" name="forceMode" value="toxic" checked class="mt-1 text-sky-400 focus:ring-sky-400 accent-sky-400">
+                        <div>
+                            <span class="block text-sm font-medium text-white">Método TOXIC Real (Setup Secreto)</span>
+                            <span class="block text-xs text-neutral-400">Funciona normal hasta que pulsas <code class="text-sky-300">+ 0 ×</code> (doble vibración). Luego al pulsar '=' devuelve tu número y se desarma sola.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start space-x-3 cursor-pointer p-2.5 rounded-xl hover:bg-neutral-700/50 transition">
+                        <input type="radio" name="forceMode" value="always" class="mt-1 text-sky-400 focus:ring-sky-400 accent-sky-400">
+                        <div>
+                            <span class="block text-sm font-medium text-white">Forzado Directo en Tecla '='</span>
+                            <span class="block text-xs text-neutral-400">Sin setup previo: cualquier operación muestra directamente el número forzado al pulsar '='.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start space-x-3 cursor-pointer p-2.5 rounded-xl hover:bg-neutral-700/50 transition">
+                        <input type="radio" name="forceMode" value="datetime" class="mt-1 text-sky-400 focus:ring-sky-400 accent-sky-400">
+                        <div>
+                            <span class="block text-sm font-medium text-white">Fecha y Hora Actual + Compensación Colectiva</span>
+                            <span class="block text-xs text-neutral-400">Fuerza <code class="text-sky-300">DDMMHHMM</code> y te muestra arriba a la izquierda el número exacto (<code class="text-sky-300">+X</code> / <code class="text-sky-300">-X</code>) que debes dictar al público como último paso.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="bg-neutral-800/80 p-4 rounded-2xl border border-neutral-700/60 space-y-4">
+                    <label class="block text-xs uppercase tracking-wider text-sky-400 font-semibold">Opciones e Interacción</label>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-sm font-medium text-white block">Icono de Ajustes Visibles</span>
+                            <span class="text-xs text-neutral-400">Desactívalo para ocultar el engranaje (se abre manteniendo 'AC').</span>
+                        </div>
+                        <input type="checkbox" id="toggleShowGear" checked class="w-5 h-5 accent-sky-400 cursor-pointer">
+                    </div>
+
+                    <div class="flex items-center justify-between border-t border-neutral-700/60 pt-3">
+                        <div>
+                            <span class="text-sm font-medium text-white block">Respuesta Háptica / Vibración</span>
+                            <span class="text-xs text-neutral-400">Confirma las pulsaciones y el armado del modo TOXIC.</span>
+                        </div>
+                        <input type="checkbox" id="toggleVibration" checked class="w-5 h-5 accent-sky-400 cursor-pointer">
+                    </div>
+
+                    <div class="flex items-center justify-between border-t border-neutral-700/60 pt-3">
+                        <div>
+                            <span class="text-sm font-medium text-white block">Tocar Esquina para Borrar/Revelar</span>
+                            <span class="text-xs text-neutral-400">Un toque rápido en la esquina superior izquierda alterna el número forzado.</span>
+                        </div>
+                        <input type="checkbox" id="toggleTapReveal" checked class="w-5 h-5 accent-sky-400 cursor-pointer">
+                    </div>
+                </div>
+
+                <button id="btnOpenTutorial" class="w-full bg-sky-500 hover:bg-sky-400 text-neutral-950 font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-hat-wizard"></i>
+                    <span>Ver Tutorial de Presentación</span>
+                </button>
+            </div>
+
+            <button id="btnSaveSettings" class="w-full bg-neutral-700 hover:bg-neutral-600 text-white font-medium py-3 rounded-xl transition">
+                Guardar y Volver a la Calculadora
+            </button>
+        </div>
+
+        <!-- TUTORIAL MODAL -->
+        <div id="tutorialModal" class="hidden absolute inset-0 bg-neutral-900/98 backdrop-blur-lg z-50 flex flex-col p-6 text-neutral-100 overflow-y-auto custom-scrollbar">
+            <div class="flex justify-between items-center pb-4 border-b border-neutral-800">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-sky-400 text-xl"></i>
+                    <h2 class="text-lg font-medium">Guía de Actuación Mágica</h2>
+                </div>
+                <button id="closeTutorialBtn" class="text-neutral-400 hover:text-white p-2 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 my-4 text-sm text-neutral-300 leading-relaxed">
+                <div class="bg-neutral-800/80 p-4 rounded-xl border border-neutral-700">
+                    <h3 class="text-sky-400 font-semibold mb-1 text-base">1. Modo TOXIC Real (Un espectador)</h3>
+                    <p>Antes del truco, la calculadora funciona de forma real. Cuando quieras armar el forzaje, escribe <span class="font-mono text-white">[cualquier número] + 0 ×</span>. Sentirás una doble vibración. Al pulsar <strong class="text-sky-400">=</strong> saldrá tu número y se desarmará sola.</p>
+                </div>
+
+                <div class="bg-neutral-800/80 p-4 rounded-xl border border-neutral-700">
+                    <h3 class="text-sky-400 font-semibold mb-1 text-base">2. Forzaje Colectivo (Fecha y Hora actual)</h3>
+                    <p>En el modo <strong>Fecha y Hora Actual</strong>, opera exactamente igual que el público en sus propias calculadoras reales.</p>
+                    <p class="mt-2">En la esquina superior izquierda aparecerá en gris tenue el número exacto (<span class="font-mono text-sky-300">+X</span> o <span class="font-mono text-sky-300">-X</span>) que debes dictar como último paso para que a <strong>toda la sala</strong> le aparezca el día, mes, hora y minuto exactos (<span class="font-mono text-white">DDMMHHMM</span>).</p>
+                </div>
+
+                <div class="bg-neutral-800/80 p-4 rounded-xl border border-neutral-700">
+                    <h3 class="text-sky-400 font-semibold mb-1 text-base">3. Reset de Seguridad</h3>
+                    <p>Toca la esquina superior izquierda para alternar entre el resultado forzado y <span class="font-mono text-white">0</span>, o mantén pulsado <strong class="text-sky-400">AC</strong> durante 1,2 s para abrir los ajustes secretos.</p>
+                </div>
+            </div>
+
+            <button id="btnBackToSettings" class="w-full bg-sky-500 hover:bg-sky-400 text-neutral-950 font-medium py-3 rounded-xl transition mt-auto">
+                Volver a Ajustes
+            </button>
+        </div>
+
+    </div>
+
+    <!-- AUDIO ENGINE -->
+    <script>
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playClickSound() {
+            try {
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.025);
+                
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.025);
+            } catch (e) {}
+        }
+
+        function triggerHaptic(pattern = 10) {
+            if (state.vibration && navigator.vibrate) {
+                navigator.vibrate(pattern);
+            }
+        }
+    </script>
+
+    <!-- CALCULATOR & MAGIC ENGINE -->
+    <script>
+        const state = {
+            currentDisplay: '0',
+            previousValue: null,
+            pendingOperator: null,
+            waitingForNewOperand: false,
+            toxicArmed: false,
+            toxicSetupBuffer: [],
+            forcedNumber: '123456',
+            forceMode: 'toxic',
+            showGearIcon: true,
+            vibration: true,
+            tapToReveal: true
+        };
+
+        const mainDisplay = document.getElementById('mainDisplay');
+        const historyDisplay = document.getElementById('historyDisplay');
+        const btnAC = document.getElementById('btnAC');
+        const settingsGearBtn = document.getElementById('settingsGearBtn');
+        const secretRevealZone = document.getElementById('secretRevealZone');
+        const settingsModal = document.getElementById('settingsModal');
+        const tutorialModal = document.getElementById('tutorialModal');
+        const targetInput = document.getElementById('targetInput');
+        const btnSetCurrentDate = document.getElementById('btnSetCurrentDate');
+        const toggleShowGear = document.getElementById('toggleShowGear');
+        const toggleVibration = document.getElementById('toggleVibration');
+        const toggleTapReveal = document.getElementById('toggleTapReveal');
+        const btnSaveSettings = document.getElementById('btnSaveSettings');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const btnOpenTutorial = document.getElementById('btnOpenTutorial');
+        const closeTutorialBtn = document.getElementById('closeTutorialBtn');
+        const btnBackToSettings = document.getElementById('btnBackToSettings');
+
+        function loadSettings() {
+            const saved = localStorage.getItem('magic_calc_android_cfg');
+            if (saved) {
+                try {
+                    const cfg = JSON.parse(saved);
+                    state.forcedNumber = cfg.forcedNumber || '123456';
+                    state.forceMode = cfg.forceMode || 'toxic';
+                    state.showGearIcon = cfg.showGearIcon !== undefined ? cfg.showGearIcon : true;
+                    state.vibration = cfg.vibration !== undefined ? cfg.vibration : true;
+                    state.tapToReveal = cfg.tapToReveal !== undefined ? cfg.tapToReveal : true;
+                } catch(e) {}
+            }
+            applySettingsToUI();
+        }
+
+        function saveSettings() {
+            state.forcedNumber = targetInput.value.trim() || '123456';
+            const modeRadio = document.querySelector('input[name="forceMode"]:checked');
+            if (modeRadio) state.forceMode = modeRadio.value;
+            state.showGearIcon = toggleShowGear.checked;
+            state.vibration = toggleVibration.checked;
+            state.tapToReveal = toggleTapReveal.checked;
+
+            localStorage.setItem('magic_calc_android_cfg', JSON.stringify({
+                forcedNumber: state.forcedNumber,
+                forceMode: state.forceMode,
+                showGearIcon: state.showGearIcon,
+                vibration: state.vibration,
+                tapToReveal: state.tapToReveal
+            }));
+
+            applySettingsToUI();
+            updateSecretCompensation();
+            closeModal(settingsModal);
+        }
+
+        function applySettingsToUI() {
+            targetInput.value = state.forcedNumber;
+            settingsGearBtn.style.display = state.showGearIcon ? 'block' : 'none';
+            toggleShowGear.checked = state.showGearIcon;
+            toggleVibration.checked = state.vibration;
+            toggleTapReveal.checked = state.tapToReveal;
+
+            const modeRadio = document.querySelector(`input[name="forceMode"][value="${state.forceMode}"]`);
+            if (modeRadio) modeRadio.checked = true;
+        }
+
+        function getCurrentDateTimeString() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            return `${day}${month}${hours}${minutes}`;
+        }
+
+        function getForcedValue() {
+            if (state.forceMode === 'datetime') {
+                return getCurrentDateTimeString();
+            }
+            return state.forcedNumber;
+        }
+
+        function updateSecretCompensation() {
+            if (state.forceMode !== 'datetime') {
+                secretRevealZone.textContent = '';
+                return;
+            }
+            const currentVal = parseFloat(state.currentDisplay);
+            if (isNaN(currentVal)) {
+                secretRevealZone.textContent = '';
+                return;
+            }
+            const target = parseInt(getCurrentDateTimeString(), 10);
+            const diff = target - currentVal;
+            const sign = diff >= 0 ? '+' : '-';
+            secretRevealZone.textContent = `${sign}${Math.abs(diff)}`;
+        }
+
+        function updateDisplay() {
+            const text = state.currentDisplay;
+            if (text.length > 10) {
+                mainDisplay.className = "display-text text-white font-normal text-4xl tracking-tight inline-block";
+            } else if (text.length > 7) {
+                mainDisplay.className = "display-text text-white font-normal text-5xl tracking-tight inline-block";
+            } else if (text.length > 5) {
+                mainDisplay.className = "display-text text-white font-normal text-6xl tracking-tight inline-block";
+            } else {
+                mainDisplay.className = "display-text text-white font-normal text-7xl tracking-tight inline-block";
+            }
+            mainDisplay.textContent = text;
+            btnAC.textContent = (state.currentDisplay !== '0' || state.previousValue !== null) ? 'C' : 'AC';
+            updateSecretCompensation();
+        }
+
+        function handleNumber(digit) {
+            if (state.waitingForNewOperand) {
+                state.currentDisplay = digit;
+                state.waitingForNewOperand = false;
+            } else {
+                state.currentDisplay = state.currentDisplay === '0' ? digit : state.currentDisplay + digit;
+            }
+            if (state.forceMode === 'toxic' && !state.toxicArmed) {
+                state.toxicSetupBuffer.push(digit);
+                if (state.toxicSetupBuffer.length > 4) state.toxicSetupBuffer.shift();
+            }
+            updateDisplay();
+        }
+
+        function handleDecimal() {
+            if (state.waitingForNewOperand) {
+                state.currentDisplay = '0.';
+                state.waitingForNewOperand = false;
+            } else if (!state.currentDisplay.includes('.')) {
+                state.currentDisplay += '.';
+            }
+            updateDisplay();
+        }
+
+        function handleOperator(op) {
+            const inputValue = parseFloat(state.currentDisplay);
+            if (state.forceMode === 'toxic' && !state.toxicArmed) {
+                state.toxicSetupBuffer.push(op);
+                if (state.toxicSetupBuffer.length > 4) state.toxicSetupBuffer.shift();
+                if (state.toxicSetupBuffer.slice(-3).join('') === '+0*') {
+                    state.toxicArmed = true;
+                    triggerHaptic([15, 30, 15]);
+                }
+            }
+            if (state.previousValue === null) {
+                state.previousValue = inputValue;
+            } else if (state.pendingOperator && !state.waitingForNewOperand) {
+                const result = calculate(state.previousValue, inputValue, state.pendingOperator);
+                state.currentDisplay = String(result);
+                state.previousValue = result;
+            }
+            state.pendingOperator = op;
+            state.waitingForNewOperand = true;
+            updateDisplay();
+        }
+
+        function calculate(first, second, op) {
+            switch (op) {
+                case '+': return first + second;
+                case '-': return first - second;
+                case '*': return first * second;
+                case '/': return second !== 0 ? first / second : 'Error';
+                default: return second;
+            }
+        }
+
+        function handleEquals() {
+            if (state.forceMode === 'always' || state.forceMode === 'datetime') {
+                state.currentDisplay = getForcedValue();
+                state.previousValue = null;
+                state.pendingOperator = null;
+                state.waitingForNewOperand = true;
+                updateDisplay();
+                return;
+            }
+            if (state.forceMode === 'toxic' && state.toxicArmed) {
+                state.currentDisplay = getForcedValue();
+                state.toxicArmed = false;
+                state.toxicSetupBuffer = [];
+                state.previousValue = null;
+                state.pendingOperator = null;
+                state.waitingForNewOperand = true;
+                updateDisplay();
+                return;
+            }
+            if (state.previousValue !== null && state.pendingOperator) {
+                const inputValue = parseFloat(state.currentDisplay);
+                const result = calculate(state.previousValue, inputValue, state.pendingOperator);
+                state.currentDisplay = String(result);
+            }
+            state.previousValue = null;
+            state.pendingOperator = null;
+            state.waitingForNewOperand = true;
+            updateDisplay();
+        }
+
+        function handleClear() {
+            state.currentDisplay = '0';
+            state.previousValue = null;
+            state.pendingOperator = null;
+            state.waitingForNewOperand = false;
+            state.toxicArmed = false;
+            state.toxicSetupBuffer = [];
+            updateDisplay();
+        }
+
+        function handleBackspace() {
+            state.currentDisplay = state.currentDisplay.length > 1 ? state.currentDisplay.slice(0, -1) : '0';
+            updateDisplay();
+        }
+
+        function handleToggleSign() {
+            if (state.currentDisplay !== '0') {
+                state.currentDisplay = state.currentDisplay.startsWith('-') ? state.currentDisplay.slice(1) : '-' + state.currentDisplay;
+                updateDisplay();
+            }
+        }
+
+        function handlePercent() {
+            state.currentDisplay = String(parseFloat(state.currentDisplay) / 100);
+            updateDisplay();
+        }
+
+        function openModal(modal) { modal.classList.remove('hidden'); }
+        function closeModal(modal) { modal.classList.add('hidden'); }
+
+        let acTimer = null;
+        btnAC.addEventListener('touchstart', () => {
+            acTimer = setTimeout(() => { triggerHaptic(); openModal(settingsModal); }, 1200);
+        }, { passive: true });
+        btnAC.addEventListener('touchend', () => { if (acTimer) clearTimeout(acTimer); });
+        btnAC.addEventListener('mousedown', () => {
+            acTimer = setTimeout(() => { triggerHaptic(); openModal(settingsModal); }, 1200);
+        });
+        btnAC.addEventListener('mouseup', () => { if (acTimer) clearTimeout(acTimer); });
+
+        document.querySelectorAll('.android-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                playClickSound();
+                triggerHaptic();
+                const action = btn.dataset.action;
+                switch (action) {
+                    case 'num': handleNumber(btn.dataset.val); break;
+                    case 'decimal': handleDecimal(); break;
+                    case 'op': handleOperator(btn.dataset.op); break;
+                    case 'equals': handleEquals(); break;
+                    case 'clear': handleClear(); break;
+                    case 'backspace': handleBackspace(); break;
+                    case 'toggle-sign': handleToggleSign(); break;
+                    case 'percent': handlePercent(); break;
+                }
+            });
+        });
+
+        secretRevealZone.addEventListener('click', () => {
+            if (!state.tapToReveal) return;
+            playClickSound();
+            triggerHaptic();
+            state.currentDisplay = (state.currentDisplay === getForcedValue()) ? '0' : getForcedValue();
+            updateDisplay();
+        });
+
+        settingsGearBtn.addEventListener('click', () => openModal(settingsModal));
+        closeSettingsBtn.addEventListener('click', () => closeModal(settingsModal));
+        btnSaveSettings.addEventListener('click', saveSettings);
+        btnOpenTutorial.addEventListener('click', () => { closeModal(settingsModal); openModal(tutorialModal); });
+        closeTutorialBtn.addEventListener('click', () => closeModal(tutorialModal));
+        btnBackToSettings.addEventListener('click', () => { closeModal(tutorialModal); openModal(settingsModal); });
+        btnSetCurrentDate.addEventListener('click', () => { targetInput.value = getCurrentDateTimeString(); });
+
+        loadSettings();
+        updateDisplay();
+    </script>
+
+    <!-- SERVICE WORKER REGISTRATION (PWA Offline) -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
